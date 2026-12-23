@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 STATE_FILE = "state.json"
 ACCOUNTS_FILE = "accounts.txt"
+MAX_VIDEO_AGE_SECONDS = 30 * 60
 
 TELEGRAM_API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 
