@@ -3,6 +3,7 @@ import os
 import sys
 import requests
 import yt_dlp
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 STATE_FILE = "state.json"
