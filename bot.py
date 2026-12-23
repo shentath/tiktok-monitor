@@ -143,43 +143,48 @@ def main():
 
     print(f"Checking {len(accounts)} TikTok accounts.")
 
-    for username in accounts:
-        print(f"Checking @{username}...")
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futures = {
+            executor.submit(get_latest_videos, username): username
+            for username in accounts
+        }
 
-        try:
-            videos = get_latest_videos(username)
+        for future in as_completed(futures):
+            username = futures[future]
+            print(f"Checking @{username}...")
 
-            if not videos:
-                print(f"No videos found for @{username}.")
-                continue
+            try:
+                videos = future.result()
 
-            current_ids = [video["id"] for video in videos]
-            previous_ids = state["seen"].get(username)
+                if not videos:
+                    print(f"No videos found for @{username}.")
+                    continue
 
-            # First successful check establishes a baseline.
-            if previous_ids is None:
-                state["seen"][username] = current_ids
-                print(f"Saved starting videos for @{username}.")
-                continue
+                current_ids = [video["id"] for video in videos]
+                previous_ids = state["seen"].get(username)
 
-            previous_set = set(previous_ids)
-            new_videos = [
-                video for video in videos
-                if video["id"] not in previous_set
-            ]
+                if previous_ids is None:
+                    state["seen"][username] = current_ids
+                    print(f"Saved starting videos for @{username}.")
+                    continue
 
-            # Send older new videos first.
-            for video in reversed(new_videos):
-                message = f"New TikTok video from @{username}\n{video['url']}"
-                send_message(state["chat_id"], message)
-                print(f"Sent: {video['url']}")
+                previous_set = set(previous_ids)
+                new_videos = [
+                    video for video in videos
+                    if video["id"] not in previous_set
+                ]
 
-            state["seen"][username] = list(
-                dict.fromkeys(current_ids + previous_ids)
-            )[:200]
+                for video in reversed(new_videos):
+                    message = f"New TikTok video from @{username}\n{video['url']}"
+                    send_message(state["chat_id"], message)
+                    print(f"Sent: {video['url']}")
 
-        except Exception as error:
-            print(f"Error checking @{username}: {error}")
+                state["seen"][username] = list(
+                    dict.fromkeys(current_ids + previous_ids)
+                )[:200]
+
+            except Exception as error:
+                print(f"Error checking @{username}: {error}")
 
     save_state(state)
     print("Monitoring run finished.")
