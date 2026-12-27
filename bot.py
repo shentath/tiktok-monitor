@@ -1,3 +1,4 @@
+import time
 import json
 import os
 import sys
@@ -179,7 +180,7 @@ def main():
                     message = f"New TikTok video from @{username}\n{video['url']}"
                     send_message(state["chat_id"], message)
                     print(f"Sent: {video['url']}")
-
+                    time.sleep(2)
                 state["seen"][username] = list(
                     dict.fromkeys(current_ids + previous_ids)
                 )[:200]
