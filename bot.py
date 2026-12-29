@@ -48,7 +48,7 @@ def send_message(chat_id, message):
         "text": message,
         "disable_web_page_preview": True
     })
-    time.sleep(1)
+    time.sleep(2)
 
 def check_telegram_updates(state):
     updates = telegram_request("getUpdates", {
