@@ -48,7 +48,7 @@ def send_message(chat_id, message):
         "text": message,
         "disable_web_page_preview": True
     })
-
+    time.sleep(1)
 
 def check_telegram_updates(state):
     updates = telegram_request("getUpdates", {
@@ -180,7 +180,7 @@ def main():
                     message = f"New TikTok video from @{username}\n{video['url']}"
                     send_message(state["chat_id"], message)
                     print(f"Sent: {video['url']}")
-                    time.sleep(2)
+                    
                 state["seen"][username] = list(
                     dict.fromkeys(current_ids + previous_ids)
                 )[:200]
