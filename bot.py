@@ -145,7 +145,7 @@ def main():
 
     print(f"Checking {len(accounts)} TikTok accounts.")
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=10) as executor:
         futures = {
             executor.submit(get_latest_videos, username): username
             for username in accounts
